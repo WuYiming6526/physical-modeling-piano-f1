@@ -129,6 +129,14 @@ pub fn direct_share(midi: usize) -> f64 {
     interp(midi as f64, &[(BASS_HI as f64, 1.0), (55.0, DIRECT_MID), (72.0, DIRECT_MID), (84.0, 1.0)], false)
 }
 
+pub(crate) fn longitudinal_share(midi: usize) -> f64 {
+    match midi {
+        57 | 68 => 0.50,
+        58..=67 => 0.35,
+        _ => 1.0,
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct KeyParams {
     pub midi: usize,

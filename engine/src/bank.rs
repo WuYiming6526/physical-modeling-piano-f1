@@ -141,6 +141,7 @@ pub struct Bank {
     zb: usize,
     wz: [K; ZSPAN],
     sc: [[f64; 2]; KPB],
+    long_sc: [[f64; 2]; KPB],
     /// Delay lines: per string vector the agraffe side (`2 s`) and the
     /// bridge side (`2 s + 1`) of its four keys.
     lines: [Lines; 2 * MAX_STRINGS],
@@ -269,6 +270,7 @@ impl Bank {
             zb: 0,
             wz: [F4::zero(); ZSPAN],
             sc: [[0.0; 2]; KPB],
+            long_sc: [[0.0; 2]; KPB],
             lines,
             pos: 0,
             room: 0,
@@ -337,6 +339,8 @@ impl Bank {
         self.gr.set(k, (v.pan[1] * v.direct_g) as f32);
         if self.sc[k] != v.sc {
             self.sc[k] = v.sc;
+            let share = longitudinal_share(v.key.midi);
+            self.long_sc[k] = v.sc.map(|weight| weight * share);
             let at = v.zone - self.zb;
             assert!(at + 1 < ZSPAN);
             for j in 0..ZSPAN {
@@ -557,8 +561,8 @@ impl Bank {
                             Line { buf: &self.buf, first: rows[g] + KPB * (i + 1) - KPB * len + k, len }
                         };
                         let fl = long_gain * v.step_longitudinal(&line(0), &line(1));
-                        acc.fl[t][v.zone] += v.sc[0] * fl;
-                        acc.fl[t][v.zone + 1] += v.sc[1] * fl;
+                        acc.fl[t][v.zone] += self.long_sc[k][0] * fl;
+                        acc.fl[t][v.zone + 1] += self.long_sc[k][1] * fl;
                     }
                 }
             }
