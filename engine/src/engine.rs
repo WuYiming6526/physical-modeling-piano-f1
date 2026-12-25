@@ -79,6 +79,7 @@ pub const MAX_HAMMER_V: f64 = 16.0;
 
 type Mat = [[f64; NZONES]; NZONES];
 
+#[derive(Clone)]
 pub struct Engine {
     pub fs: f64,
     pub voices: Vec<Voice>,

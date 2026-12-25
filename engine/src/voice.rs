@@ -23,6 +23,7 @@ use crate::morph::MorphBank;
 use crate::simd::F4;
 use std::f64::consts::PI;
 
+#[derive(Clone)]
 pub struct Hammer {
     pub active: bool,
     y: f64,
@@ -41,6 +42,7 @@ pub struct Hammer {
 /// Longitudinal string motion driven by the transverse vibration
 /// (tension modulation): the source of the "phantom" partials at sums of
 /// transverse partial frequencies and of the longitudinal mode ring.
+#[derive(Clone)]
 struct Longitudinal {
     on: bool,
     stride: usize,
@@ -67,6 +69,7 @@ struct Longitudinal {
     held: f64,
 }
 
+#[derive(Clone)]
 pub struct Voice {
     pub key: KeyParams,
     /// The strings as designed (they run in the key's `Bank`): for the key

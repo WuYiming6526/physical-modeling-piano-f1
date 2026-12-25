@@ -58,6 +58,7 @@ type K = F4;
 
 /// Sums of a chunk that the banks add to (per sample). Each bank adds one
 /// lane per key; the sum over the four lanes is what counts.
+#[derive(Clone, Copy)]
 pub struct Acc {
     /// Waves arriving at the bridge points: `sum c Z w a` [N].
     pub s: [[F4; NZONES]; CHUNK],
@@ -103,6 +104,7 @@ pub struct StringDesign {
     pub w: f64,
 }
 
+#[derive(Clone)]
 #[repr(C, align(64))]
 pub struct Bank {
     // dispersion: first-order sections, then second-order ones; lanes with

@@ -23,6 +23,7 @@ const NL: usize = 8;
 pub const NF: usize = 4;
 const LINE_MS: [f64; NL] = [29.7, 34.3, 39.1, 43.9, 50.3, 56.9, 63.7, 71.3];
 
+#[derive(Clone)]
 pub struct Room {
     /// One delay line per radiation direction of the piano.
     bufs: [Vec<f32>; NF],

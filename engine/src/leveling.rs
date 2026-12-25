@@ -13,6 +13,7 @@ use crate::design::{MIDI_LO, NKEYS};
 
 static TABLE: &[u8] = include_bytes!("../data/leveling.bin");
 
+#[derive(Clone)]
 pub struct Leveling {
     /// Key velocities (0..1) at which the table was measured.
     levels: Vec<f64>,

@@ -42,6 +42,7 @@ impl Biquad {
     }
 }
 
+#[derive(Clone, Copy)]
 pub struct BassBoost {
     fs: f64,
     amount: f64,

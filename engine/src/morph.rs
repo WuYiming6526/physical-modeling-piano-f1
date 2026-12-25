@@ -249,7 +249,7 @@ struct MBlk {
 
 /// The resonators of a key as they run in the audio loop (single
 /// precision, four at a time).
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct MorphBank {
     blocks: Vec<MBlk>,
 }

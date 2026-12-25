@@ -80,6 +80,7 @@ struct Mode {
     rad: [f32; 2 * NOUT],
 }
 
+#[derive(Clone)]
 pub struct Soundboard {
     /// Number of modes.
     pub n: usize,
