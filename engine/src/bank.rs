@@ -107,58 +107,58 @@ pub struct StringDesign {
 pub struct Bank {
     // dispersion: first-order sections, then second-order ones; lanes with
     // fewer sections hold the identity (a = 1 resp. b0 = 1, b1 = 0)
-    nap: usize,
-    nbq: usize,
-    ap_a: [V; MAX_AP],
-    ap_s: [V; MAX_AP],
-    bq0: [V; MAX_BQ],
-    bq1: [V; MAX_BQ],
-    bs1: [V; MAX_BQ],
-    bs2: [V; MAX_BQ],
-    loss_g: V,
-    loss_p: V,
-    loss_s: V,
-    eta: V,
-    frac_s: V,
-    w: V,
+    pub(crate) nap: usize,
+    pub(crate) nbq: usize,
+    pub(crate) ap_a: [V; MAX_AP],
+    pub(crate) ap_s: [V; MAX_AP],
+    pub(crate) bq0: [V; MAX_BQ],
+    pub(crate) bq1: [V; MAX_BQ],
+    pub(crate) bs1: [V; MAX_BQ],
+    pub(crate) bs2: [V; MAX_BQ],
+    pub(crate) loss_g: V,
+    pub(crate) loss_p: V,
+    pub(crate) loss_s: V,
+    pub(crate) eta: V,
+    pub(crate) frac_s: V,
+    pub(crate) w: V,
     /// `-w` per lane.
-    wn: [f32; L],
+    pub(crate) wn: [f32; L],
     // per key: damper, impedance, band-pass of the direct radiation
-    dg: K,
-    dg_tgt: K,
+    pub(crate) dg: K,
+    pub(crate) dg_tgt: K,
     dg_coef: K,
     z: K,
     hp_c: K,
-    hp_s: K,
+    pub(crate) hp_s: K,
     lp_c: K,
-    lp_s: K,
+    pub(crate) lp_s: K,
     /// Left / right gain of the direct radiation.
-    gl: K,
-    gr: K,
-    e_acc: K,
+    pub(crate) gl: K,
+    pub(crate) gr: K,
+    pub(crate) e_acc: K,
     /// Coupling of the keys to the bridge zones `zb .. zb + ZSPAN`, and the
     /// values it was made from.
     zb: usize,
-    wz: [K; ZSPAN],
-    sc: [[f64; 2]; KPB],
-    long_sc: [[f64; 2]; KPB],
+    pub(crate) wz: [K; ZSPAN],
+    pub(crate) sc: [[f64; 2]; KPB],
+    pub(crate) long_sc: [[f64; 2]; KPB],
     /// Delay lines: per string vector the agraffe side (`2 s`) and the
     /// bridge side (`2 s + 1`) of its four keys.
-    lines: [Lines; 2 * MAX_STRINGS],
+    pub(crate) lines: [Lines; 2 * MAX_STRINGS],
     /// Samples computed so far (modulo 2^32).
-    pos: u32,
+    pub(crate) pos: u32,
     /// Samples that still fit into every region before a window has to be
     /// moved back (a lower bound).
-    room: u32,
-    buf: Vec<f32>,
+    pub(crate) room: u32,
+    pub(crate) buf: Vec<f32>,
     /// Strings in use per key, and string vectors in use.
     n_wg: [usize; KPB],
     ns: usize,
     /// Per key: dispersion sections and shortest bridge-side round trip of
     /// the strings as installed.
-    kap: [usize; KPB],
-    kbq: [usize; KPB],
-    kblk: [usize; KPB],
+    pub(crate) kap: [usize; KPB],
+    pub(crate) kbq: [usize; KPB],
+    pub(crate) kblk: [usize; KPB],
     /// Samples the bank may run ahead of the bridge.
     pub blk: usize,
     pub active: [bool; KPB],
@@ -171,23 +171,23 @@ pub struct Bank {
     pub a_done: usize,
     pub b_done: usize,
     /// Work space of `fixup`: bridge velocity at each key.
-    vb: [[f32; CHUNK]; KPB],
+    pub(crate) vb: [[f32; CHUNK]; KPB],
 }
 
 /// The delay lines of the four keys of one string vector on one side of
 /// the striking point: rows of four values in the bank's buffer.
 #[derive(Clone, Copy, Default)]
-struct Lines {
+pub(crate) struct Lines {
     /// First value of the region, and its size in rows.
-    beg: u32,
-    cap: u32,
+    pub(crate) beg: u32,
+    pub(crate) cap: u32,
     /// Delay of each key [rows].
-    del: [u32; KPB],
+    pub(crate) del: [u32; KPB],
     /// Row to be written next, counted from the bank's `pos` (modulo 2^32).
-    w: u32,
+    pub(crate) w: u32,
     /// Where key `k` reads, in values relative to the row being written:
     /// `k - 4 del[k]`.
-    off: [i32; KPB],
+    pub(crate) off: [i32; KPB],
 }
 
 impl Lines {

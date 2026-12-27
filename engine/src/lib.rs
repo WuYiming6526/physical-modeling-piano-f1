@@ -23,6 +23,7 @@ pub mod morph;
 pub mod post;
 pub mod room;
 pub mod simd;
+pub mod snapshot;
 pub mod soundboard;
 pub mod sustain;
 pub mod voice;

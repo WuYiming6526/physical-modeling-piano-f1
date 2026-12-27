@@ -25,22 +25,22 @@ const LINE_MS: [f64; NL] = [29.7, 34.3, 39.1, 43.9, 50.3, 56.9, 63.7, 71.3];
 
 pub struct Room {
     /// One delay line per radiation direction of the piano.
-    bufs: [Vec<f32>; NF],
+    pub(crate) bufs: [Vec<f32>; NF],
     mask: usize,
-    wpos: usize,
+    pub(crate) wpos: usize,
     /// (delay, gain, direction) of each reflection, per microphone.
     taps: [Vec<(usize, f32, usize)>; 2],
     er_c: f32,
-    er_s: [f32; 2],
+    pub(crate) er_s: [f32; 2],
     pre: usize,
-    lines: [Vec<f32>; NL],
-    pos: [usize; NL],
+    pub(crate) lines: [Vec<f32>; NL],
+    pub(crate) pos: [usize; NL],
     g: [f32; NL],
     b: [f32; NL],
-    lp: [f32; NL],
+    pub(crate) lp: [f32; NL],
     late_gain: f32,
-    peak: f32,
-    count: u32,
+    pub(crate) peak: f32,
+    pub(crate) count: u32,
     pub quiet: bool,
 }
 

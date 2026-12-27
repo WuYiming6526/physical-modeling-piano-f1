@@ -238,12 +238,12 @@ pub fn bank(fs: f64, k: &KeyParams, gains: &[[f64; 4]]) -> Vec<Res> {
 /// Four resonators.
 #[derive(Clone, Copy)]
 #[repr(C, align(16))]
-struct MBlk {
+pub(crate) struct MBlk {
     pr: F4,
     pi: F4,
     k: F4,
-    sr: F4,
-    si: F4,
+    pub(crate) sr: F4,
+    pub(crate) si: F4,
     g: [F4; 4],
 }
 
@@ -251,7 +251,7 @@ struct MBlk {
 /// precision, four at a time).
 #[derive(Default)]
 pub struct MorphBank {
-    blocks: Vec<MBlk>,
+    pub(crate) blocks: Vec<MBlk>,
 }
 
 impl MorphBank {

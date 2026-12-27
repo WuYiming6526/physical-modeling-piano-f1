@@ -25,9 +25,9 @@ use std::f64::consts::PI;
 
 pub struct Hammer {
     pub active: bool,
-    y: f64,
-    v: f64,
-    t: u32,
+    pub(crate) y: f64,
+    pub(crate) v: f64,
+    pub(crate) t: u32,
     mass: f64,
     k: f64,
     p: f64,
@@ -41,8 +41,8 @@ pub struct Hammer {
 /// Longitudinal string motion driven by the transverse vibration
 /// (tension modulation): the source of the "phantom" partials at sums of
 /// transverse partial frequencies and of the longitudinal mode ring.
-struct Longitudinal {
-    on: bool,
+pub(crate) struct Longitudinal {
+    pub(crate) on: bool,
     stride: usize,
     /// (E A / 2 L) * (dx / c^2) per squared wave sum.
     coef: f64,
@@ -53,18 +53,18 @@ struct Longitudinal {
     mode_on: bool,
     pr: f64,
     pi: f64,
-    sr: f64,
-    si: f64,
+    pub(crate) sr: f64,
+    pub(crate) si: f64,
     mode_gain: f64,
     hp_c: f64,
-    hp_s: f64,
+    pub(crate) hp_s: f64,
     /// Peak of the force over the current observation window.
-    peak: f64,
-    count: u32,
+    pub(crate) peak: f64,
+    pub(crate) count: u32,
     /// The force is evaluated every `every` samples.
     every: u32,
-    phase: u32,
-    held: f64,
+    pub(crate) phase: u32,
+    pub(crate) held: f64,
 }
 
 pub struct Voice {
@@ -92,20 +92,20 @@ pub struct Voice {
     sc_full: [f64; 2],
     symp_lever: f64,
     /// Current lever relative to `sc_full` (1 = struck key).
-    lever: f64,
+    pub(crate) lever: f64,
     lever_coef: f64,
-    struck: bool,
+    pub(crate) struck: bool,
     /// String energy (mean of the squared bridge waves over the last 64 or
     /// more samples): the latest value and the largest since the last strike.
-    e_last: f64,
-    e_peak: f64,
+    pub(crate) e_last: f64,
+    pub(crate) e_peak: f64,
     pub hammer: Hammer,
     /// Hammer contact state per string.
     k_scale: [f64; MAX_STRINGS],
-    ys: [f64; MAX_STRINGS],
-    xi_prev: [f64; MAX_STRINGS],
-    f_prev: [f64; MAX_STRINGS],
-    long: Longitudinal,
+    pub(crate) ys: [f64; MAX_STRINGS],
+    pub(crate) xi_prev: [f64; MAX_STRINGS],
+    pub(crate) f_prev: [f64; MAX_STRINGS],
+    pub(crate) long: Longitudinal,
     /// Round-trip gain of the damper as it is asked for (1: lifted).
     pub damp_target: f64,
     damp_on: f64,
@@ -114,10 +114,10 @@ pub struct Voice {
     pub keep_alive: bool,
     dt: f64,
     hyst: f64,
-    e_sum: f64,
-    e_cnt: usize,
+    pub(crate) e_sum: f64,
+    pub(crate) e_cnt: usize,
     /// Consecutive samples below the silence threshold.
-    quiet: usize,
+    pub(crate) quiet: usize,
     quiet_limit: usize,
     /// Direct radiation of the strings' tone (see `voicing.rs`): gain and
     /// the coefficients of its band-pass (below half the fundamental the
@@ -130,7 +130,7 @@ pub struct Voice {
     pub bridge: f64,
     /// Timbre correction of the key (see `morph.rs`): one resonator per
     /// partial. Runs while the key sounds its own note (`morph_fade` > 0).
-    morph: MorphBank,
+    pub(crate) morph: MorphBank,
     pub morph_fade: f64,
 }
 

@@ -53,11 +53,11 @@ static TABLE: &[u8] = include_bytes!("../data/board.bin");
 /// points of four modes.
 #[derive(Clone, Copy)]
 #[repr(C, align(16))]
-struct Blk {
+pub(crate) struct Blk {
     pr: F4,
     pi: F4,
-    qr: F4,
-    qi: F4,
+    pub(crate) qr: F4,
+    pub(crate) qi: F4,
     wk: F4,
     win: [F4; NZONES],
 }
@@ -83,7 +83,7 @@ struct Mode {
 pub struct Soundboard {
     /// Number of modes.
     pub n: usize,
-    blocks: Vec<Blk>,
+    pub(crate) blocks: Vec<Blk>,
     rads: Vec<RadBlk>,
     modes: Vec<Mode>,
     pub freqs: Vec<f64>,
@@ -91,8 +91,8 @@ pub struct Soundboard {
     pub h: [f64; NZONES],
     /// Instantaneous admittance matrix [s/kg] (includes `G_LOCAL`).
     pub y_inst: [[f64; NZONES]; NZONES],
-    peak: f32,
-    count: u32,
+    pub(crate) peak: f32,
+    pub(crate) count: u32,
     pub quiet: bool,
 }
 

@@ -26,10 +26,10 @@ const CEILING: f64 = 0.89;
 const RELEASE_S: f64 = 0.4;
 
 #[derive(Clone, Copy, Default)]
-struct Biquad {
+pub(crate) struct Biquad {
     b: [f64; 3],
     a: [f64; 2],
-    s: [[f64; 2]; 2],
+    pub(crate) s: [[f64; 2]; 2],
 }
 
 impl Biquad {
@@ -45,13 +45,13 @@ impl Biquad {
 pub struct BassBoost {
     fs: f64,
     amount: f64,
-    shelf: Biquad,
-    hp: Biquad,
+    pub(crate) shelf: Biquad,
+    pub(crate) hp: Biquad,
     trim: f64,
-    gain: f64,
+    pub(crate) gain: f64,
     release: f64,
     /// Lowest limiter gain since the last call of `take_reduction`.
-    min_gain: f64,
+    pub(crate) min_gain: f64,
 }
 
 impl BassBoost {

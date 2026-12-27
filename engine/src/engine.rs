@@ -26,6 +26,9 @@ use crate::leveling::Leveling;
 use crate::room::{Room, NF};
 use crate::soundboard::{Soundboard, NOUT};
 use crate::voice::{Voice, LEVER_STEP};
+use std::sync::Mutex;
+
+static TUNING_LOCK: Mutex<()> = Mutex::new(());
 
 pub const MAX_BLOCK: usize = 4096;
 const _: () = assert!(CHUNK == LEVER_STEP && NKEYS % KPB == 0);
@@ -81,15 +84,16 @@ type Mat = [[f64; NZONES]; NZONES];
 
 pub struct Engine {
     pub fs: f64,
+    pub reference_pitch_hz: f64,
     pub voices: Vec<Voice>,
     /// The strings of the keys, four keys per bank.
-    banks: Vec<Bank>,
-    active: Vec<usize>,
+    pub(crate) banks: Vec<Bank>,
+    pub(crate) active: Vec<usize>,
     pub board: Soundboard,
-    room: Room,
+    pub(crate) room: Room,
     pub out_l: Vec<f32>,
     pub out_r: Vec<f32>,
-    pedal: bool,
+    pub(crate) pedal: bool,
     /// Master output gain.
     pub gain: f64,
     /// How much of the soundboard motion the strings feel (1 = physical).
@@ -102,29 +106,29 @@ pub struct Engine {
     pub knock: f64,
     /// Level of the longitudinal string force (1 = nominal).
     pub longitudinal: f64,
-    idle: bool,
-    dirty: bool,
+    pub(crate) idle: bool,
+    pub(crate) dirty: bool,
     /// Voices waiting to join the computation (a few per chunk, so that
     /// waking all strings at once does not produce a load spike).
-    pending: Vec<usize>,
-    k_mat: Mat,
-    p_mat: Mat,
-    q_mat: Mat,
-    knock_buf: Vec<f32>,
-    knock_pos: usize,
-    knock_left: usize,
+    pub(crate) pending: Vec<usize>,
+    pub(crate) k_mat: Mat,
+    pub(crate) p_mat: Mat,
+    pub(crate) q_mat: Mat,
+    pub(crate) knock_buf: Vec<f32>,
+    pub(crate) knock_pos: usize,
+    pub(crate) knock_left: usize,
     /// Per-key loudness levelling table and its switch.
     leveling_table: Leveling,
     pub leveling: bool,
     max_ap: usize,
     max_bq: usize,
     /// Hammer hardness factor (kept to restore it on a rebuilt key).
-    hardness: f64,
+    pub(crate) hardness: f64,
     /// Keys whose strings are still tuned to the previous reference pitch.
-    stale: Vec<bool>,
-    stale_left: usize,
+    pub(crate) stale: Vec<bool>,
+    pub(crate) stale_left: usize,
     /// Samples rendered since the last key was retuned.
-    retune_clock: usize,
+    pub(crate) retune_clock: usize,
     /// Hammer velocity of the latest strike [m/s] (diagnostics).
     pub last_hammer_velocity: f64,
     /// Level of the strings' direct radiation (1 = as voiced, see `voicing.rs`).
@@ -140,13 +144,13 @@ pub struct Engine {
     pub morph: f64,
     /// Low-frequency roll-off of the radiation, per receiver (see `process`).
     dip_c: [f32; NOUT],
-    dip_s: [f32; NOUT],
+    pub(crate) dip_s: [f32; NOUT],
     // work space of a chunk
     acc: Acc,
     /// Bridge velocities [zone][sample].
-    vz: [[f32; CHUNK]; NZONES],
+    pub(crate) vz: [[f32; CHUNK]; NZONES],
     /// Soundboard radiation [receiver][sample].
-    rad: [[f32; CHUNK]; NOUT],
+    pub(crate) rad: [[f32; CHUNK]; NOUT],
 }
 
 #[inline]
@@ -198,12 +202,23 @@ impl Engine {
         Self::with_options(fs, MAX_AP, MAX_BQ)
     }
 
+    pub fn new_with_tuning(fs: f64, a4_hz: f64, max_ap: usize, max_bq: usize) -> Engine {
+        let _guard = TUNING_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        set_reference_pitch(a4_hz);
+        Self::build_unlocked(fs, reference_pitch(), max_ap, max_bq)
+    }
+
     pub fn with_options(fs: f64, max_ap: usize, max_bq: usize) -> Engine {
+        let _guard = TUNING_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        Self::build_unlocked(fs, reference_pitch(), max_ap, max_bq)
+    }
+
+    fn build_unlocked(fs: f64, a4_hz: f64, max_ap: usize, max_bq: usize) -> Engine {
         let board = Soundboard::new(fs);
         let voices: Vec<Voice> =
             (0..NKEYS).map(|i| Self::build_voice(&board, fs, MIDI_LO + i, max_ap, max_bq, crate::sustain::correction(MIDI_LO + i))).collect();
         // room in the delay lines for the lowest reference pitch
-        let period = |i: usize| (1.06 * fs / (voices[i].key.f1 * A4_MIN / reference_pitch())).ceil() as usize;
+        let period = |i: usize| (1.06 * fs / (voices[i].key.f1 * A4_MIN / a4_hz)).ceil() as usize;
         let mut banks: Vec<Bank> = (0..NKEYS / KPB)
             .map(|b| Bank::new(fs, std::array::from_fn(|k| period(b * KPB + k)), std::array::from_fn(|k| voices[b * KPB + k].n_strings())))
             .collect();
@@ -216,6 +231,7 @@ impl Engine {
         let klen = ((0.02 * fs) as usize).next_power_of_two();
         Engine {
             fs,
+            reference_pitch_hz: a4_hz,
             voices,
             banks,
             active: Vec::with_capacity(NKEYS),
@@ -350,16 +366,47 @@ impl Engine {
     /// before its turn is retuned on the spot. Strings that are sounding keep
     /// their pitch until they have died away or are struck again.
     pub fn set_reference_pitch(&mut self, hz: f64) {
-        let before = reference_pitch();
+        let _guard = TUNING_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         set_reference_pitch(hz);
-        if reference_pitch() != before {
+        let target = reference_pitch();
+        if target != self.reference_pitch_hz {
+            self.reference_pitch_hz = target;
             self.stale.fill(true);
             self.stale_left = NKEYS;
         }
     }
 
+    /// Immediately redesign all 88 keys for `hz` at rest under a global lock,
+    /// leaving `stale_left == 0` so multi-instance rendering never touches `A4_HZ`.
+    pub fn retune_all_immediately(&mut self, hz: f64) {
+        let _guard = TUNING_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        set_reference_pitch(hz);
+        self.reference_pitch_hz = reference_pitch();
+        self.all_off();
+        for idx in 0..NKEYS {
+            let midi = MIDI_LO + idx;
+            let mut v = Self::build_voice(
+                &self.board,
+                self.fs,
+                midi,
+                self.max_ap,
+                self.max_bq,
+                crate::sustain::correction(midi),
+            );
+            v.set_hardness(self.hardness);
+            self.banks[idx / KPB].install(idx % KPB, &v, false);
+            self.voices[idx] = v;
+            self.stale[idx] = false;
+        }
+        self.stale_left = 0;
+        self.retune_clock = 0;
+        self.dirty = true;
+    }
+
     /// Rebuild the strings of one key for the current reference pitch.
     fn retune_key(&mut self, idx: usize) {
+        let _guard = TUNING_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        set_reference_pitch(self.reference_pitch_hz);
         let midi = MIDI_LO + idx;
         let mut v = Self::build_voice(&self.board, self.fs, midi, self.max_ap, self.max_bq, crate::sustain::correction(midi));
         let old = &self.voices[idx];
